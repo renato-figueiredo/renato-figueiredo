@@ -1,65 +1,63 @@
-<div align="center">
+<!-- Gerado por scripts/generate.py — textos em scripts/profile.json -->
 
-<img src="assets/banner-grid.svg" alt="Renato Figueiredo" width="100%"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/squares/header-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/squares/header-light.svg">
+  <img alt="Renato Figueiredo — desenvolvedor full stack" src="assets/squares/header-dark.svg" width="100%">
+</picture>
 
-<!-- Alternativas: assets/banner-wave.svg · assets/banner-terminal.svg -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/squares/about-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/squares/about-light.svg">
+  <img alt="about: git log --graph" src="assets/squares/about-dark.svg" width="100%">
+</picture>
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-238636?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/renato-figueiredo-alves/)
-[![Gmail](https://img.shields.io/badge/Gmail-0d1117?style=for-the-badge&logo=gmail&logoColor=3fb950)](mailto:renatofigueiredoalves@gmail.com)
-![Visitas](https://komarev.com/ghpvc/?username=renato-figueiredo&color=2ea043&style=for-the-badge&label=VISITAS)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/squares/stack-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/squares/stack-light.svg">
+  <img alt="stack: PHP, Laravel, JavaScript, TypeScript, jQuery, Node.js, Go, Vue, React, Python, MySQL, Git" src="assets/squares/stack-dark.svg" width="100%">
+</picture>
 
-</div>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/squares/stats-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/squares/stats-light.svg">
+  <img alt="stats do GitHub" src="assets/squares/stats-dark.svg" width="100%">
+</picture>
 
-<img src="assets/divider.svg" width="100%"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/squares/streak-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/squares/streak-light.svg">
+  <img alt="streak de contribuições" src="assets/squares/streak-dark.svg" width="100%">
+</picture>
 
-## 👋 Sobre mim
+<a href="https://github.com/renato-figueiredo?tab=repositories">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/squares/projects-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/squares/projects-light.svg">
+  <img alt="projetos fixados" src="assets/squares/projects-dark.svg" width="100%">
+</picture>
+</a>
 
-Desenvolvedor focado em soluções web eficientes e criativas, com experiência em sites institucionais e automação. Transformo ideias em produtos e estou sempre aprendendo.
-
-<img src="assets/divider.svg" width="100%"/>
-
-<!--
-## 🚀 Projetos em destaque
-
-<table>
-<tr>
-<td width="50%"><a href="https://github.com/renato-figueiredo/NeoChronos"><img src="assets/card-neochronos.svg"/></a></td>
-<td width="50%"><img src="assets/card-soon.svg"/></td>
-</tr>
-<tr>
-<td width="50%"><img src="assets/card-soon.svg"/></td>
-<td width="50%"><img src="assets/card-soon.svg"/></td>
-</tr>
-</table>
-
-> **neoChronos** — v1.0.0 disponível, registro de horas via `storage`. Próxima fase: sincronização na nuvem com Firebase. [Ver release](https://github.com/renato-figueiredo/NeoChronos/releases/tag/v1.0.0)
-
-Também criei extensões privadas de automação para ambientes corporativos.
-
-<img src="assets/divider.svg" width="100%"/>
--->
-
-## 🛠️ Stack
-
-<p>
-<img src="https://img.shields.io/badge/JavaScript-0d1117?style=flat-square&logo=javascript&logoColor=3fb950"/>
-<img src="https://img.shields.io/badge/Vue.js-0d1117?style=flat-square&logo=vuedotjs&logoColor=3fb950"/>
-<img src="https://img.shields.io/badge/React-0d1117?style=flat-square&logo=react&logoColor=3fb950"/>
-<img src="https://img.shields.io/badge/Bootstrap-0d1117?style=flat-square&logo=bootstrap&logoColor=3fb950"/>
-<img src="https://img.shields.io/badge/Node.js-0d1117?style=flat-square&logo=nodedotjs&logoColor=3fb950"/>
-<img src="https://img.shields.io/badge/Python-0d1117?style=flat-square&logo=python&logoColor=3fb950"/>
-<img src="https://img.shields.io/badge/Firebase-0d1117?style=flat-square&logo=firebase&logoColor=3fb950"/>
+<p align="center">
+<a href="https://www.linkedin.com/in/renato-figueiredo-alves/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/squares/social-linkedin-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/squares/social-linkedin-light.svg">
+  <img alt="LinkedIn" src="assets/squares/social-linkedin-dark.svg" width="32%">
+</picture></a>
+<a href="https://github.com/renato-figueiredo"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/squares/social-github-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/squares/social-github-light.svg">
+  <img alt="GitHub" src="assets/squares/social-github-dark.svg" width="32%">
+</picture></a>
+<a href="mailto:renatofigueiredoalves@gmail.com"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/squares/social-mail-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/squares/social-mail-light.svg">
+  <img alt="Email" src="assets/squares/social-mail-dark.svg" width="32%">
+</picture></a>
 </p>
 
-**Aprendendo:** `PHP` · `Laravel` · `MongoDB` · `GraphQL`
-
-<img src="assets/divider.svg" width="100%"/>
-
-## ✨ Estatísticas
-
-<div align="center">
-<img height="180" src="https://github-readme-stats.vercel.app/api?username=renato-figueiredo&show_icons=true&include_all_commits=true&count_private=true&bg_color=0d1117&border_color=30363d&title_color=3fb950&icon_color=2ea043&text_color=e6edf3"/>
-<img height="180" src="https://github-readme-stats.vercel.app/api/top-langs/?username=renato-figueiredo&layout=compact&langs_count=7&bg_color=0d1117&border_color=30363d&title_color=3fb950&text_color=e6edf3"/>
-<br/>
-<img src="https://github-readme-streak-stats.herokuapp.com/?user=renato-figueiredo&background=0d1117&stroke=30363d&ring=3fb950&fire=2ea043&currStreakLabel=3fb950&sideLabels=e6edf3&currStreakNum=e6edf3&sideNums=e6edf3&dates=8b949e&border=30363d"/>
-</div>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/squares/footer-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/squares/footer-light.svg">
+  <img alt="git push origin main" src="assets/squares/footer-dark.svg" width="100%">
+</picture>

@@ -1,0 +1,36 @@
+{
+  "login": "renato-figueiredo",
+  "display_name": "RENATO",
+  "tagline": "Desenvolvedor full stack que transforma ideias em produtos web",
+  "location": "Contagem, MG · Brasil",
+  "about": [
+    { "msg": "construindo o Paçoca, app de finanças pessoais (Linux + Android)", "date": "dez 2026" },
+    { "msg": "desenvolvendo o sistema interno do Grupo Hinova (PHP + Laravel)", "date": "2026" },
+    { "msg": "aprendendo Go e TypeScript a fundo no backend", "date": "2026" },
+    { "msg": "lançou o neoChronos v1.0.0, registro de horas no navegador", "date": "2025" },
+    { "msg": "criou extensões de automação para ambientes corporativos", "date": "2024" },
+    { "msg": "init: desenvolvedor web, sites institucionais e automação", "date": "início" }
+  ],
+  "stack": [
+    { "icon": "php", "label": "PHP" },
+    { "icon": "laravel", "label": "Laravel" },
+    { "icon": "javascript", "label": "JavaScript" },
+    { "icon": "typescript", "label": "TypeScript" },
+    { "icon": "jquery", "label": "jQuery" },
+    { "icon": "nodedotjs", "label": "Node.js" },
+    { "icon": "go", "label": "Go" },
+    { "icon": "vuedotjs", "label": "Vue" },
+    { "icon": "react", "label": "React" },
+    { "icon": "python", "label": "Python" },
+    { "icon": "mysql", "label": "MySQL" },
+    { "icon": "git", "label": "Git" }
+  ],
+  "projects_fallback": [
+    { "name": "NeoChronos", "description": "Extensão de registro de horas via storage. Próxima fase: sync na nuvem.", "language": "JavaScript", "stars": 0, "url": "https://github.com/renato-figueiredo/NeoChronos" }
+  ],
+  "socials": [
+    { "id": "linkedin", "label": "LinkedIn", "icon": "linkedin", "url": "https://www.linkedin.com/in/renato-figueiredo-alves/" },
+    { "id": "github", "label": "GitHub", "icon": "github", "url": "https://github.com/renato-figueiredo" },
+    { "id": "mail", "label": "Email", "icon": "gmail", "url": "mailto:renatofigueiredoalves@gmail.com" }
+  ]
+}
