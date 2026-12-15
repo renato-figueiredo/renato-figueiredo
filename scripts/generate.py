@@ -234,8 +234,12 @@ def fetch(login):
         for p in u["pinnedItems"]["nodes"]
     ]
     avatar = None
+    local = os.path.join(ROOT, "assets", "avatar.png")
     try:
-        avatar = urllib.request.urlopen(u["avatarUrl"], timeout=30).read()
+        if os.path.exists(local):  # foto própria tem prioridade sobre o avatar do GitHub
+            avatar = open(local, "rb").read()
+        else:
+            avatar = urllib.request.urlopen(u["avatarUrl"], timeout=30).read()
     except Exception as e:  # noqa
         print("avatar indisponível:", e)
     return {

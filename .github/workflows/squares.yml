@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "scripts/**"
+      - "assets/avatar.png"
       - ".github/workflows/squares.yml"
 
 permissions:
