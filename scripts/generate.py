@@ -339,6 +339,7 @@ def monogram_cells(text="RF", n=32):
 
 # ---------------------------------------------------------------- avatar → ASCII (efeito Paçoca)
 RAMP = " .:-=+*#%@"
+NBSP = "\u00a0"
 GLITCH = "01<>/\\|{}[]$#%&"
 
 
@@ -390,7 +391,7 @@ def draw_ascii_portrait(s, raw, x0, y0, w, h, cols=62):
     import random
     rnd = random.Random(42)
     glitch_rows = set(rnd.sample(range(rows), max(2, rows // 9)))
-    s.add(f'<g font-size="{fsz:.2f}" font-weight="700" xml:space="preserve">')
+    s.add(f'<g font-size="{fsz:.2f}" font-weight="700" xml:space="preserve" style="white-space:pre">')
     for y in range(rows):
         spans, cur_c, buf = [], None, ""
         for x in range(cols):
@@ -408,7 +409,7 @@ def draw_ascii_portrait(s, raw, x0, y0, w, h, cols=62):
         if buf:
             spans.append((cur_c, buf))
         body = "".join(
-            f'<tspan fill="{c or t["bg"]}">{escape(b)}</tspan>' for c, b in spans
+            f'<tspan fill="{c or t["bg"]}">{escape(b.replace(" ", NBSP))}</tspan>' for c, b in spans
         )
         yy = y0 + (y + 1) * line_h
         s.add(f'<text class="c {s.d(y * 0.045)}" x="{x0:.1f}" y="{yy:.1f}" textLength="{w}" lengthAdjust="spacing">{body}</text>')
@@ -418,7 +419,7 @@ def draw_ascii_portrait(s, raw, x0, y0, w, h, cols=62):
             dl = 1.4 + rnd.random() * 2.5
             s.add(
                 f'<text class="g" style="animation-delay:{dl:.2f}s" x="{x0:.1f}" y="{yy:.1f}" textLength="{w}" '
-                f'lengthAdjust="spacing" fill="{t["accent"]}">{escape(g)}</text>'
+                f'lengthAdjust="spacing" fill="{t["accent"]}">{escape(g.replace(" ", NBSP))}</text>'
             )
     s.add("</g>")
 
