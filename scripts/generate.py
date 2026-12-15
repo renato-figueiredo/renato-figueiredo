@@ -345,6 +345,10 @@ def luminance_grid(raw, cols, rows, aspect=1.0):
             from PIL import Image, ImageOps, ImageFilter
             im = Image.open(io.BytesIO(raw)).convert("L")
             im = ImageOps.fit(im, (int(400 * aspect), 400), centering=(0.5, 0.35))
+            edge = [im.getpixel((x, y)) for x in range(0, im.width, 8) for y in (0, im.height - 1)]
+            edge += [im.getpixel((x, y)) for y in range(0, im.height, 8) for x in (0, im.width - 1)]
+            if sum(edge) / len(edge) > 128:  # fundo claro: inverte para o fundo virar vazio
+                im = ImageOps.invert(im)
             im = ImageOps.autocontrast(im, cutoff=2).filter(ImageFilter.UnsharpMask(2, 120))
             im = im.resize((cols, rows), Image.LANCZOS)
             px = im.load()
