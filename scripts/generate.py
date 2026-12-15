@@ -343,16 +343,33 @@ def luminance_grid(raw, cols, rows, aspect=1.0):
     if raw:
         try:
             from PIL import Image, ImageOps, ImageFilter
-            im = Image.open(io.BytesIO(raw)).convert("L")
-            im = ImageOps.fit(im, (int(400 * aspect), 400), centering=(0.5, 0.35))
-            edge = [im.getpixel((x, y)) for x in range(0, im.width, 8) for y in (0, im.height - 1)]
-            edge += [im.getpixel((x, y)) for y in range(0, im.height, 8) for x in (0, im.width - 1)]
-            if sum(edge) / len(edge) > 128:  # fundo claro: inverte para o fundo virar vazio
-                im = ImageOps.invert(im)
-            im = ImageOps.autocontrast(im, cutoff=2).filter(ImageFilter.UnsharpMask(2, 120))
-            im = im.resize((cols, rows), Image.LANCZOS)
-            px = im.load()
-            return [[px[x, y] / 255 for x in range(cols)] for y in range(rows)]
+            rgb = Image.open(io.BytesIO(raw)).convert("RGB")
+            rgb = ImageOps.fit(rgb, (int(400 * aspect), 400), centering=(0.5, 0.35))
+            small = rgb.resize((cols, rows), Image.LANCZOS)
+            # cor de fundo = mediana da borda
+            W_, H_ = small.size
+            edge = [small.getpixel((x, 0)) for x in range(W_)] + [small.getpixel((0, y)) for y in range(H_)] \
+                + [small.getpixel((W_ - 1, y)) for y in range(H_)]
+            bg = [sorted(c[i] for c in edge)[len(edge) // 2] for i in range(3)]
+            bg_l = sum(bg) / 3
+            g = small.convert("L").filter(ImageFilter.UnsharpMask(1, 80))
+            vals = {}
+            for y in range(rows):
+                for x in range(cols):
+                    r_, g_, b_ = small.getpixel((x, y))
+                    dist = ((r_ - bg[0]) ** 2 + (g_ - bg[1]) ** 2 + (b_ - bg[2]) ** 2) ** 0.5
+                    if dist < 38:
+                        continue
+                    v = g.getpixel((x, y)) / 255
+                    vals[(x, y)] = v
+            if not vals:
+                raise ValueError("sem contraste")
+            lo, hi = min(vals.values()), max(vals.values())
+            out = [[0.0] * cols for _ in range(rows)]
+            for (x, y), v in vals.items():
+                n = (v - lo) / ((hi - lo) or 1)
+                out[y][x] = 0.18 + 0.82 * n  # tudo que é "pessoa" aparece, mesmo nas sombras
+            return out
         except Exception as e:  # noqa
             print("avatar ilegível:", e)
     m = monogram_cells("RF", 32)
