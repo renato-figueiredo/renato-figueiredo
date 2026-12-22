@@ -30,7 +30,6 @@
   ],
   "socials": [
     { "id": "linkedin", "label": "LinkedIn", "icon": "linkedin", "url": "https://www.linkedin.com/in/renato-figueiredo-alves/" },
-    { "id": "github", "label": "GitHub", "icon": "github", "url": "https://github.com/renato-figueiredo" },
     { "id": "mail", "label": "Email", "icon": "gmail", "url": "mailto:renatofigueiredoalves@gmail.com" }
   ],
   "now": [

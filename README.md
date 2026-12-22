@@ -50,11 +50,6 @@
   <source media="(prefers-color-scheme: light)" srcset="assets/squares/social-linkedin-light.svg">
   <img alt="LinkedIn" src="assets/squares/social-linkedin-dark.svg" width="32%">
 </picture></a>
-<a href="https://github.com/renato-figueiredo"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/squares/social-github-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/squares/social-github-light.svg">
-  <img alt="GitHub" src="assets/squares/social-github-dark.svg" width="32%">
-</picture></a>
 <a href="mailto:renatofigueiredoalves@gmail.com"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/squares/social-mail-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/squares/social-mail-light.svg">
