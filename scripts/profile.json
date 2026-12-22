@@ -1,36 +1,60 @@
 {
   "login": "renato-figueiredo",
   "display_name": "RENATO",
-  "tagline": "Desenvolvedor full stack que transforma ideias em produtos web",
+  "tagline": "Desenvolvedor full stack criando produtos com agentes de IA",
   "location": "Contagem, MG · Brasil",
   "about": [
-    { "msg": "construindo o Paçoca, app de finanças pessoais (Linux + Android)", "date": "dez 2026" },
-    { "msg": "desenvolvendo o sistema interno do Grupo Hinova (PHP + Laravel)", "date": "2026" },
-    { "msg": "aprendendo Go e TypeScript a fundo no backend", "date": "2026" },
+    { "msg": "construindo o Paçoca, app de finanças em Rust, Tauri e React", "date": "agora" },
+    { "msg": "criando o OWL, orquestrador local de agentes de IA", "date": "agora" },
+    { "msg": "trabalhando com backend PHP/Laravel em produto interno", "date": "agora" },
+    { "msg": "aprendendo Go e TypeScript a fundo no backend", "date": "agora" },
     { "msg": "lançou o neoChronos v1.0.0, registro de horas no navegador", "date": "2025" },
     { "msg": "criou extensões de automação para ambientes corporativos", "date": "2024" },
     { "msg": "init: desenvolvedor web, sites institucionais e automação", "date": "início" }
   ],
   "stack": [
+    { "icon": "rust", "label": "Rust" },
+    { "icon": "tauri", "label": "Tauri" },
+    { "icon": "typescript", "label": "TypeScript" },
+    { "icon": "react", "label": "React" },
+    { "icon": "nodedotjs", "label": "Node.js" },
+    { "icon": "vuedotjs", "label": "Vue" },
+    { "icon": "linux", "label": "Linux" },
     { "icon": "php", "label": "PHP" },
     { "icon": "laravel", "label": "Laravel" },
-    { "icon": "javascript", "label": "JavaScript" },
-    { "icon": "typescript", "label": "TypeScript" },
-    { "icon": "jquery", "label": "jQuery" },
-    { "icon": "nodedotjs", "label": "Node.js" },
     { "icon": "go", "label": "Go" },
-    { "icon": "vuedotjs", "label": "Vue" },
-    { "icon": "react", "label": "React" },
     { "icon": "python", "label": "Python" },
+    { "icon": "sqlite", "label": "SQLite" },
     { "icon": "mysql", "label": "MySQL" },
     { "icon": "git", "label": "Git" }
-  ],
-  "projects_fallback": [
-    { "name": "NeoChronos", "description": "Extensão de registro de horas via storage. Próxima fase: sync na nuvem.", "language": "JavaScript", "stars": 0, "url": "https://github.com/renato-figueiredo/NeoChronos" }
   ],
   "socials": [
     { "id": "linkedin", "label": "LinkedIn", "icon": "linkedin", "url": "https://www.linkedin.com/in/renato-figueiredo-alves/" },
     { "id": "github", "label": "GitHub", "icon": "github", "url": "https://github.com/renato-figueiredo" },
     { "id": "mail", "label": "Email", "icon": "gmail", "url": "mailto:renatofigueiredoalves@gmail.com" }
+  ],
+  "now": [
+    {
+      "title": "rotina",
+      "items": [
+        { "label": "de dia", "text": "trabalho como dev, com PHP e Laravel" },
+        { "label": "fora do trabalho", "text": "projetos próprios com agentes de IA" },
+        { "label": "no computador", "text": "Linux no dia a dia, com Bazzite" },
+        { "label": "para desligar", "text": "jogos e hardware, como mexer em macropad" }
+      ]
+    },
+    {
+      "title": "para onde vou",
+      "goal": true,
+      "items": [
+        { "label": "IA e agentes", "text": "me aprofundar em orquestração de agentes" },
+        { "label": "produto próprio", "text": "levar meus projetos até quem vai usar" },
+        { "label": "jogos", "text": "aprender a desenvolver os meus" }
+      ]
+    }
+  ],
+  "projects": [
+    { "name": "Paçoca", "description": "App de finanças pessoais com os dados no próprio aparelho.", "language": "Rust", "note": "em desenvolvimento" },
+    { "name": "owl-orchestrator", "description": "Orquestrador local de agentes de IA: conversa, projetos e memória.", "language": "TypeScript" }
   ]
 }

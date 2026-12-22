@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Gera os cards SVG do README (tema "contribution squares").
+Gera os cards SVG do README (quadrados de contribuição, com o visual do Paçoca).
 
 Uso:
   python scripts/generate.py            # busca dados reais (precisa GITHUB_TOKEN ou GH_PAT)
   python scripts/generate.py --mock     # dados de exemplo, para testar localmente
 
+O texto vira caminho (scripts/glyphs.json, JetBrains Mono): o GitHub não carrega fontes em imagens.
 Edite os textos em scripts/profile.json. Saída: assets/squares/*.svg (dark + light).
 """
 import datetime as dt
@@ -25,20 +26,25 @@ ICONS = json.load(open(os.path.join(ROOT, "scripts", "icons.json"), encoding="ut
 
 W = 840
 PAD = 28
-MONO = "'JetBrains Mono','Fira Code',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+GLYPHS = json.load(open(os.path.join(ROOT, "scripts", "glyphs.json"), encoding="utf-8"))
+ADVANCE = 0.6  # largura de cada caractere da JetBrains Mono, em relação ao corpo
+
+# Cores do design system do Paçoca. Interface neutra: hierarquia por luminância, cor só para dado.
+CARAMEL = "#DA8A3E"  # só no "_" e no retrato
+COAT = ["#A86E3D", "#DA7E33", "#F8A656", "#F8D6AA"]  # pelagem do Paçoca, do escuro ao claro
+PLATE = "#141414"  # o retrato fica sempre sobre fundo escuro
+CATEGORIES = ["#5C91BA", "#E9CB87", "#79B091", "#B87766", "#C8B8FF", "#ACA052"]
 
 THEMES = {
     "dark": {
-        "bg": "#0d1117", "border": "#30363d", "text": "#e6edf3", "muted": "#7d8590",
-        "accent": "#ff3b3b", "empty": "#161b22", "tile": "#161b22",
-        "ramp": ["#3d0f12", "#7a1a1f", "#b8232b", "#ff3b3b"],
-        "langs": ["#ff3b3b", "#d92b32", "#b0222a", "#8a1b22", "#64151b", "#4a1015"],
+        "bg": "#141414", "border": "#3A3A3D", "text": "#E6E6E6", "muted": "#A0A0A5",
+        "accent": "#E6E6E6", "empty": "#262628", "tile": "#1E1E1E",
+        "ramp": ["#3A3A3D", "#727277", "#A0A0A5", "#E6E6E6"], "langs": CATEGORIES,
     },
     "light": {
-        "bg": "#ffffff", "border": "#d0d7de", "text": "#1f2328", "muted": "#59636e",
-        "accent": "#cf222e", "empty": "#ebedf0", "tile": "#f6f8fa",
-        "ramp": ["#ffd1d1", "#ff9494", "#e5534b", "#cf222e"],
-        "langs": ["#cf222e", "#e5534b", "#ff7b72", "#ffa198", "#ffc1ba", "#ffdcd7"],
+        "bg": "#F4F4F5", "border": "#CFCFD2", "text": "#141414", "muted": "#3A3A3D",
+        "accent": "#141414", "empty": "#E6E6E6", "tile": "#F4F4F5",
+        "ramp": ["#CFCFD2", "#A0A0A5", "#727277", "#141414"], "langs": CATEGORIES,
     },
 }
 
@@ -89,13 +95,33 @@ FONT = {
 
 
 # ---------------------------------------------------------------- svg helpers
+def glyph_run(defs, x, y, s, size, weight=400, step=None):
+    """texto como <use> de contornos; defs guarda cada caractere usado uma única vez"""
+    font = "700" if weight >= 600 else "400"
+    k = size / 1000
+    adv = (step / k) if step else 600
+    uses = []
+    for i, ch in enumerate(s):
+        if ch in (" ", NBSP):
+            continue
+        ch = ch if ch in GLYPHS[font] else "?"
+        key = f"g{font[0]}{ord(ch)}"
+        defs[key] = GLYPHS[font][ch]
+        uses.append(f'<use href="#{key}" x="{i * adv:.0f}"/>')
+    return f'<g transform="translate({x:.1f} {y:.1f}) scale({k:.5f} {-k:.5f})">{"".join(uses)}</g>'
+
+
+def glyph_defs(defs):
+    return "<defs>" + "".join(f'<path id="{k}" d="{d}"/>' for k, d in sorted(defs.items())) + "</defs>"
+
+
 class Svg:
-    def __init__(self, theme, h, cycle=10):
+    def __init__(self, theme, h):
         self.t = THEMES[theme]
         self.h = h
-        self.cycle = cycle
         self.parts = []
         self.delays = {}
+        self.defs = {}
 
     def d(self, seconds):
         """classe de atraso de animação (agrupada em passos de 40ms)"""
@@ -113,29 +139,23 @@ class Svg:
     def text(self, x, y, s, size=14, fill=None, weight=400, anchor="start", delay=None, opacity=None):
         cls = f' class="c {self.d(delay)}"' if delay is not None else ""
         op = f' fill-opacity="{opacity}"' if opacity else ""
-        self.add(
-            f'<text{cls} x="{x:.1f}" y="{y:.1f}" font-size="{size}" font-weight="{weight}" '
-            f'text-anchor="{anchor}" fill="{fill or self.t["text"]}"{op}>{escape(s)}</text>'
-        )
+        x -= {"start": 0, "middle": 0.5, "end": 1}[anchor] * len(s) * size * ADVANCE
+        self.add(f'<g{cls} fill="{fill or self.t["text"]}"{op}>{glyph_run(self.defs, x, y, s, size, weight)}</g>')
 
     def header(self, name, cmd, delay=0.0):
         t = self.t
-        self.rect(PAD, 30, 10, 10, t["accent"], delay=delay, rx=1)
-        self.text(PAD + 20, 40, name, size=15, weight=700, delay=delay)
-        self.text(PAD + 26 + len(name) * 9.2, 40, cmd, size=12, fill=t["muted"], delay=delay + 0.08)
+        end = PAD + len(name) * 17 * ADVANCE
+        self.text(PAD, 41, name, size=17, weight=700, delay=delay)
+        self.text(end, 41, "_", size=17, weight=700, fill=CARAMEL, delay=delay)
+        self.text(end + 24, 41, cmd, size=12, fill=t["muted"], delay=delay + 0.08)
 
     def render(self):
         t = self.t
-        on = 6
-        hold = 82
-        off = 90
-        keyframes = (
-            f"@keyframes b{{0%{{opacity:0}}{on}%{{opacity:1}}{hold}%{{opacity:1}}{off}%{{opacity:0}}100%{{opacity:0}}}}"
-        )
+        # entra uma vez e fica: nada some da tela depois
+        keyframes = "@keyframes b{from{opacity:0}to{opacity:1}}"
         delays = "".join(f".d{k}{{animation-delay:{k*0.04:.2f}s}}" for k in sorted(self.delays))
         css = (
-            f"text{{font-family:{MONO}}}"
-            f".c{{animation:b {self.cycle}s linear infinite backwards}}"
+            ".c{animation:b .24s cubic-bezier(.22,1,.36,1) backwards}"
             f"{keyframes}{delays}"
             ".g{opacity:0;animation:g 3.2s steps(1) infinite}"
             "@keyframes g{0%{opacity:0}4%{opacity:1}7%{opacity:0}9%{opacity:.8}12%{opacity:0}100%{opacity:0}}"
@@ -143,8 +163,8 @@ class Svg:
         )
         return (
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{self.h}" viewBox="0 0 {W} {self.h}" role="img">'
-            f"<style>{css}</style>"
-            f'<rect x="0.5" y="0.5" width="{W-1}" height="{self.h-1}" rx="10" fill="{t["bg"]}" stroke="{t["border"]}"/>'
+            f"<style>{css}</style>{glyph_defs(self.defs)}"
+            f'<rect x="0.5" y="0.5" width="{W-1}" height="{self.h-1}" rx="24" fill="{t["bg"]}" stroke="{t["border"]}"/>'
             + "".join(self.parts)
             + "</svg>"
         )
@@ -382,7 +402,6 @@ def luminance_grid(raw, cols, rows, aspect=1.0):
 
 
 def draw_ascii_portrait(s, raw, x0, y0, w, h, cols=62):
-    t = s.t
     ch_w = w / cols
     line_h = ch_w * 1.75
     rows = int(h / line_h)
@@ -391,60 +410,44 @@ def draw_ascii_portrait(s, raw, x0, y0, w, h, cols=62):
     import random
     rnd = random.Random(42)
     glitch_rows = set(rnd.sample(range(rows), max(2, rows // 9)))
-    s.add(f'<g font-size="{fsz:.2f}" font-weight="700" xml:space="preserve" style="white-space:pre">')
     for y in range(rows):
-        spans, cur_c, buf = [], None, ""
+        lines = [[" "] * cols for _ in COAT]
         for x in range(cols):
             v = lum[y][x]
-            if v < 0.1:
-                ch, color = " ", None
-            else:
-                ch = RAMP[min(len(RAMP) - 1, 1 + int(v * (len(RAMP) - 1)))]
-                color = t["ramp"][min(3, int(v * 4))]
-            if color != cur_c and buf:
-                spans.append((cur_c, buf))
-                buf = ""
-            cur_c = color if ch != " " or not buf else cur_c
-            buf += ch
-        if buf:
-            spans.append((cur_c, buf))
-        body = "".join(
-            f'<tspan fill="{c or t["bg"]}">{escape(b.replace(" ", NBSP))}</tspan>' for c, b in spans
-        )
+            if v >= 0.1:
+                lines[min(3, int(v * 4))][x] = RAMP[min(len(RAMP) - 1, 1 + int(v * (len(RAMP) - 1)))]
         yy = y0 + (y + 1) * line_h
-        s.add(f'<text class="c {s.d(y * 0.045)}" x="{x0:.1f}" y="{yy:.1f}" textLength="{w}" lengthAdjust="spacing">{body}</text>')
+        body = "".join(
+            f'<g fill="{color}">{glyph_run(s.defs, x0, yy, "".join(line), fsz, 700, step=ch_w)}</g>'
+            for color, line in zip(COAT, lines) if "".join(line).strip()
+        )
+        if body:
+            s.add(f'<g class="c {s.d(y * 0.045)}">{body}</g>')
         if y in glitch_rows:
             # linha "embaralhada" que pisca por cima, como o hover do Paçoca
             g = "".join(rnd.choice(GLITCH) if lum[y][x] >= 0.1 and rnd.random() < 0.55 else " " for x in range(cols))
             dl = 1.4 + rnd.random() * 2.5
-            s.add(
-                f'<text class="g" style="animation-delay:{dl:.2f}s" x="{x0:.1f}" y="{yy:.1f}" textLength="{w}" '
-                f'lengthAdjust="spacing" fill="{t["accent"]}">{escape(g.replace(" ", NBSP))}</text>'
-            )
-    s.add("</g>")
+            s.add(f'<g class="g" style="animation-delay:{dl:.2f}s" fill="{CARAMEL}">{glyph_run(s.defs, x0, yy, g, fsz, 700, step=ch_w)}</g>')
+
 
 # ---------------------------------------------------------------- cards
 def card_header(theme, data):
     s = Svg(theme, 260)
     t = s.t
-    draw_ascii_portrait(s, data.get("avatar"), PAD + 2, 30, 212, 200)
+    s.rect(12, 12, 236, 236, PLATE, rx=16, extra=f' stroke="{THEMES["dark"]["border"]}"' if theme == "dark" else "")
+    draw_ascii_portrait(s, data.get("avatar"), 24, 28, 212, 204)
 
-    # nome em pixel font
-    name = CFG["display_name"].upper()
-    px = 9.5
-    nx, ny = 272, 44
-    for i, ch in enumerate(name):
-        glyph = FONT.get(ch, FONT[" "])
-        for r, line in enumerate(glyph):
-            for c, bit in enumerate(line):
-                if bit == "1":
-                    s.rect(nx + (i * 6 + c) * px, ny + r * px, px - 1.6, px - 1.6, t["accent"], delay=1.0 + i * 0.12 + r * 0.02, rx=1)
+    # nome escrito como a marca: minúsculo, com o "_" em caramelo
+    name = CFG["display_name"].lower()
+    nx, size = 280, 76
+    s.text(nx - 4, 104, name, size=size, weight=700, delay=0.3)
+    s.text(nx - 4 + len(name) * size * ADVANCE, 104, "_", size=size, weight=700, fill=CARAMEL, delay=0.5)
 
-    s.text(nx, 150, clip(CFG["tagline"], 62), size=14, weight=600, delay=1.9)
-    s.rect(nx, 168, 9, 9, t["accent"], delay=2.0, rx=1)
-    s.text(nx + 17, 177, CFG["location"], size=12, fill=t["muted"], delay=2.0)
-    s.text(nx, 216, f"$ whoami", size=12, fill=t["accent"], delay=2.15)
-    s.text(nx + 72, 216, f"{CFG['login']}  ·  {fmt(data['total'])} contribuições no último ano", size=12, fill=t["muted"], delay=2.2)
+    s.text(nx, 150, clip(CFG["tagline"], 62), size=14, weight=600, delay=0.6)
+    s.rect(nx, 168, 9, 9, t["accent"], delay=0.7, rx=1)
+    s.text(nx + 17, 177, CFG["location"], size=12, fill=t["muted"], delay=0.7)
+    s.text(nx, 216, f"$ whoami", size=12, fill=t["accent"], delay=0.8)
+    s.text(nx + 72, 216, f"{CFG['login']}  ·  {fmt(data['total'])} contribuições no último ano", size=12, fill=t["muted"], delay=0.85)
     return s
 
 
@@ -468,15 +471,39 @@ def card_about(theme, data):
         mx = gx + 26 + 70
         if i == 0:
             s.text(mx, y, "(HEAD → main)", size=13, fill=t["accent"], weight=700, delay=dl)
-            mx += 124
-        s.text(mx, y, clip(it["msg"], int((W - PAD - 90 - mx) / 8.1)), size=13, delay=dl + 0.04)
+            mx += 110
+        s.text(mx, y, clip(it["msg"], int((W - PAD - 66 - mx) / 7.8)), size=13, delay=dl + 0.04)
         s.text(W - PAD, y, it.get("date", ""), size=12, fill=t["muted"], anchor="end", delay=dl + 0.06)
+    return s
+
+
+def card_now(theme, data):
+    """rotina (quadrado cheio) e objetivos (quadrado vazado), lado a lado"""
+    cols = CFG["now"]
+    gap, row = 14, 50
+    s = Svg(theme, 130 + max(len(c["items"]) for c in cols) * row)
+    t = s.t
+    s.header("now", "cat rotina.md objetivos.md")
+    cw = (W - 2 * PAD - gap) / len(cols)
+    for ci, col in enumerate(cols):
+        x = PAD + ci * (cw + gap)
+        s.rect(x, 62, cw, s.h - 62 - PAD, t["tile"], delay=0.2 + ci * 0.15, rx=12, extra=f' stroke="{t["border"]}"')
+        s.text(x + 16, 88, col["title"], size=12, fill=t["muted"], delay=0.25 + ci * 0.15)
+        for i, it in enumerate(col["items"]):
+            y = 116 + i * row
+            dl = 0.35 + ci * 0.15 + i * 0.09
+            if col.get("goal"):
+                s.rect(x + 17, y - 9, 8, 8, "none", delay=dl, rx=1.5, extra=f' stroke="{t["accent"]}" stroke-width="2"')
+            else:
+                s.rect(x + 16, y - 10, 10, 10, t["accent"], delay=dl, rx=1.5)
+            s.text(x + 36, y, it["label"], size=14, weight=700, delay=dl)
+            s.text(x + 36, y + 19, clip(it["text"], int((cw - 52) / 7.2)), size=12, fill=t["muted"], delay=dl + 0.05)
     return s
 
 
 def card_stack(theme, data):
     items = CFG["stack"]
-    per_row = 6
+    per_row = 7
     rows = math.ceil(len(items) / per_row)
     s = Svg(theme, 74 + rows * 104)
     t = s.t
@@ -487,13 +514,13 @@ def card_stack(theme, data):
         cx = PAD + colw * c + colw / 2
         y = 66 + r * 104
         dl = 0.25 + i * 0.09
-        s.rect(cx - 30, y, 60, 60, t["tile"], delay=dl, rx=6, extra=f' stroke="{t["border"]}"')
+        s.rect(cx - 30, y, 60, 60, t["tile"], delay=dl, rx=12, extra=f' stroke="{t["border"]}"')
         ic = ICONS.get(it["icon"])
         if ic:
             color = ic["hex"]
-            if theme == "light" and color.upper() in ("#F7DF1E",):
+            if theme == "light" and color.upper() in ("#F7DF1E", "#FCC624"):
                 color = "#C9A800"
-            if theme == "dark" and color.upper() in ("#181717", "#000000"):
+            if theme == "dark" and color.upper() in ("#181717", "#000000", "#003B57"):
                 color = t["text"]
             s.add(
                 f'<g class="c {s.d(dl)}" transform="translate({cx-15:.1f},{y+15}) scale(1.25)">'
@@ -610,20 +637,23 @@ def card_streak(theme, data):
 
 
 def card_projects(theme, data):
-    items = (data.get("pinned") or CFG.get("projects_fallback") or [])[:6]
+    # destaques de profile.json primeiro; depois, os fixados no GitHub que ainda não estão na lista
+    pinned = {p["name"]: p for p in data.get("pinned") or []}
+    items = [{**p, "stars": pinned[p["name"]]["stars"]} if p["name"] in pinned else p for p in CFG["projects"]]
+    items = (items + [p for name, p in pinned.items() if name not in {i["name"] for i in items}])[:6]
     cols = 2
     rows = max(1, math.ceil(len(items) / cols))
     ch, cg = 112, 14
     s = Svg(theme, 72 + rows * (ch + cg) + 4)
     t = s.t
-    s.header("projects", "gh repo list --pinned")
+    s.header("projects", "ls ~/projetos")
     cw = (W - 2 * PAD - cg) / cols
     for i, p in enumerate(items):
         r, c = divmod(i, cols)
         x = PAD + c * (cw + cg)
         y = 62 + r * (ch + cg)
         dl = 0.3 + i * 0.15
-        s.rect(x, y, cw, ch, t["tile"], delay=dl, rx=6, extra=f' stroke="{t["border"]}"')
+        s.rect(x, y, cw, ch, t["tile"], delay=dl, rx=12, extra=f' stroke="{t["border"]}"')
         s.rect(x + 16, y + 18, 10, 10, t["accent"], delay=dl, rx=1.5)
         s.text(x + 34, y + 28, clip(p["name"], 34), size=14, weight=700, fill=t["accent"], delay=dl)
         for li, line in enumerate(wrap(p.get("description") or "sem descrição", int((cw - 32) / 7.6))):
@@ -632,7 +662,7 @@ def card_projects(theme, data):
         if p.get("language"):
             s.rect(x + 16, fy - 9, 9, 9, t["ramp"][2], delay=dl + 0.1, rx=1.5)
             s.text(x + 31, fy, p["language"], size=11, fill=t["muted"], delay=dl + 0.1)
-        s.text(x + cw - 16, fy, f"★ {p.get('stars', 0)}", size=11, fill=t["muted"], anchor="end", delay=dl + 0.1)
+        s.text(x + cw - 16, fy, p.get("note") or f"★ {p.get('stars', 0)}", size=11, fill=t["muted"], anchor="end", delay=dl + 0.1)
     if not items:
         s.text(PAD, 96, "nenhum repositório fixado ainda", size=13, fill=t["muted"])
     return s
@@ -641,19 +671,20 @@ def card_projects(theme, data):
 def card_social(theme, item):
     w, h = 270, 58
     t = THEMES[theme]
+    defs = {}
     ic = ICONS.get(item["icon"])
     if ic:
         icon = f'<g transform="translate(18,17) scale(1)"><path d="{ic["path"]}" fill="{t["accent"]}"/></g>'
     else:  # linkedin: "in" desenhado
         icon = (f'<rect x="18" y="17" width="24" height="24" rx="4" fill="{t["accent"]}"/>'
-                f'<text x="30" y="35" font-size="14" font-weight="700" text-anchor="middle" fill="{t["bg"]}" '
-                f'font-family="{MONO}">in</text>')
+                f'<g fill="{t["bg"]}">{glyph_run(defs, 21.6, 35, "in", 14, 700)}</g>')
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img">'
-        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="8" fill="{t["bg"]}" stroke="{t["border"]}"/>'
+        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="16" fill="{t["bg"]}" stroke="{t["border"]}"/>'
         f"{icon}"
-        f'<text x="56" y="35" font-size="14" font-weight="700" fill="{t["text"]}" font-family="{MONO}">{escape(item["label"])}</text>'
-        f'<text x="{w-18}" y="35" font-size="14" text-anchor="end" fill="{t["muted"]}" font-family="{MONO}">→</text>'
+        f'<g fill="{t["text"]}">{glyph_run(defs, 56, 35, item["label"], 14, 700)}</g>'
+        f'<g fill="{t["muted"]}">{glyph_run(defs, w - 18 - 14 * ADVANCE, 35, "→", 14)}</g>'
+        f"{glyph_defs(defs)}"
         "</svg>"
     )
     with open(os.path.join(OUT, f"social-{item['id']}-{theme}.svg"), "w", encoding="utf-8") as f:
@@ -682,6 +713,7 @@ def main():
     for theme in THEMES:
         save("header", theme, card_header(theme, data))
         save("about", theme, card_about(theme, data))
+        save("now", theme, card_now(theme, data))
         save("stack", theme, card_stack(theme, data))
         save("stats", theme, card_stats(theme, data))
         save("streak", theme, card_streak(theme, data))
